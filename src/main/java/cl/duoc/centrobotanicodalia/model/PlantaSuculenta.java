@@ -1,0 +1,67 @@
+package cl.duoc.centrobotanicodalia.model;
+
+public class PlantaSuculenta extends Planta implements Intercambiable{
+
+    public static final String TIPO = "Planta Suculenta";
+    private static final double COSTO_BASE = 5000;
+    private static final double RECARGO_FLORACION = 2500;
+
+    private boolean enFloracion;
+    private String nivelRiego;
+    private boolean disponibleIntercambio;
+
+    public PlantaSuculenta(String codigoUnico, String nombre, int edadMeses, double alturaCm, EstadoPlanta estado, Encargado encargado, boolean enFloracion, String nivelRiego, boolean disponibleIntercambio){
+        super(codigoUnico, nombre,edadMeses, alturaCm, estado,encargado);
+        this.enFloracion = enFloracion;
+        setNivelRiego(nivelRiego);
+        this.disponibleIntercambio = disponibleIntercambio;
+    }
+
+    public boolean isEnFloracion(){
+        return enFloracion;
+    }
+
+    public void setEnFloracion(boolean enFloracion){
+        this.enFloracion = enFloracion;
+    }
+
+    public String getNivelRiego(){
+        return nivelRiego;
+    }
+
+    public void setNivelRiego(String nivelRiego){
+        if (nivelRiego == null || nivelRiego.isBlank()){
+            throw new IllegalArgumentException("El nivel de riego no puede estar vacío.");
+        }
+        String limpio = nivelRiego.trim();
+        if (!limpio.equals("Escaso") && !limpio.equals("Moderado")){
+            throw new IllegalArgumentException("El nivel de riego debe ser ESCASO o MODERADO.");
+        }
+        this.nivelRiego = limpio;
+    }
+
+    @Override
+    public boolean estaDisponibleParaIntercambio(){
+        return disponibleIntercambio;
+    }
+
+    @Override
+    public void marcarDisponibleParaIntercambio(boolean disponible){
+        this.disponibleIntercambio = disponible;
+    }
+
+    @Override
+    public String getTipo(){
+        return TIPO;
+    }
+
+    @Override
+    public double calcularCostoMantenimiento(){
+        double costo = COSTO_BASE;
+        if (enFloracion){
+            costo += RECARGO_FLORACION;
+        }
+        return costo;
+    }
+
+}
