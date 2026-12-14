@@ -1,6 +1,6 @@
 package cl.duoc.centrobotanicodalia.model;
 
-public class Planta{
+public abstract class Planta{
     private int id;
     private String codigoUnico;
     private String nombre;
@@ -77,6 +77,7 @@ public class Planta{
     }
 
     public EstadoPlanta getEstado(){
+
         return estado;
     }
 
@@ -87,6 +88,13 @@ public class Planta{
         this.estado = estado;
     }
 
+    public Encargado getEncargado(){
+        return encargado;
+    }
+
+    public void setEncargado(Encargado encargado){
+        this.encargado = encargado;
+    }
     public abstract String getTipo();
     public abstract double calcularCostoMantenimiento();
 }
