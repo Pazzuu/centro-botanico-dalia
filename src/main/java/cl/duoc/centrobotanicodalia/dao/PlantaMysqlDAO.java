@@ -130,8 +130,8 @@ public class PlantaMysqlDAO implements PlantaDAO{
 
     private void asignarDatos(PreparedStatement sentencia, Planta planta) throws SQLException{
         String rutEncargado = planta.getEncargado() != null ? planta.getEncargado().getRut() : null;
-        if(rutEncargado != null){
-            sentencia.setString(2, rutEncargado);
+        if(rutEncargado != null && !rutEncargado.isBlank()){
+            sentencia.setString(2, rutEncargado.trim());
         }else{
             sentencia.setNull(2, Types.VARCHAR);
         }

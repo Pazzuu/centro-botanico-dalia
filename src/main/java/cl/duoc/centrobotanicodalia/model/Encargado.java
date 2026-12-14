@@ -21,7 +21,11 @@ public class Encargado{
         if (rut==null || rut.isBlank()){
             throw new IllegalArgumentException("El RUT no puede estar vacío.");
         }
-        this.rut = rut.trim();
+        String limpio = rut.trim().toUpperCase();
+        if(limpio.legth() > 15){
+            throw new IllegalArgumentException("El rut no puede superar los 15 carácteres")
+        }
+        this.rut = limpio;
     }
 
     public String getNombreCompleto(){
