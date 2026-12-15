@@ -33,9 +33,9 @@ public class PlantaSuculenta extends Planta implements Intercambiable{
         if (nivelRiego == null || nivelRiego.isBlank()){
             throw new IllegalArgumentException("El nivel de riego no puede estar vacío.");
         }
-        String limpio = nivelRiego.trim().toLowerCase();
-        if (!limpio.equals("Escaso") && !limpio.equals("Moderado")){
-            throw new IllegalArgumentException("El nivel de riego debe ser ESCASO o MODERADO.");
+        String limpio = nivelRiego.trim();
+        if (!limpio.equalsIgnoreCase("Escaso") && !limpio.equalsIgnoreCase("Moderado")){
+            throw new IllegalArgumentException("El nivel de riego debe ser Escaso o Moderado.");
         }
         this.nivelRiego = limpio.equalsIgnoreCase("Escaso") ? "Escaso" : "Moderado";
     }

@@ -22,8 +22,8 @@ public class Encargado{
             throw new IllegalArgumentException("El RUT no puede estar vacío.");
         }
         String limpio = rut.trim().toUpperCase();
-        if(limpio.legth() > 15){
-            throw new IllegalArgumentException("El rut no puede superar los 15 carácteres")
+        if(limpio.length() > 15){
+            throw new IllegalArgumentException("El rut no puede superar los 15 carácteres");
         }
         this.rut = limpio;
     }

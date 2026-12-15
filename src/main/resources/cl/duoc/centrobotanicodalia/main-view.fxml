@@ -1,16 +1,172 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
+<VBox spacing="12"
+      prefWidth="1260"
+      prefHeight="690"
+      styleClass="root-container"
+      stylesheets="@css/styles.css"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="cl.duoc.centrobotanicodalia.controller.MainController">
+
     <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+        <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
 
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
+    <Label text="Centro Botánico Dalia - Registro y Control de Plantas" styleClass="title-label"/>
+
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+
+
+        <ScrollPane fitToWidth="true" prefWidth="395" minWidth="395" styleClass="form-scroll">
+            <VBox spacing="10" styleClass="form-card">
+                <padding>
+                    <Insets top="14" right="14" bottom="14" left="14"/>
+                </padding>
+
+                <Label text="Datos generales de la planta" styleClass="section-label"/>
+                <GridPane hgap="10" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="125"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Tipo de planta:" styleClass="form-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbTipo" promptText="Seleccione tipo" maxWidth="Infinity"
+                              styleClass="combo-box" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Código único:" styleClass="form-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCodigoUnico" promptText="INT-0001 / SUC-0042"
+                               styleClass="text-input" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Nombre:" styleClass="form-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtNombre" promptText="Nombre de la planta"
+                               styleClass="text-input" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                    <Label text="Edad (meses):" styleClass="form-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtEdadMeses" promptText="1 a 600"
+                               styleClass="text-input" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                    <Label text="Altura (cm):" styleClass="form-label" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtAlturaCm" promptText="Mayor a 0 (ej: 24.5)"
+                               styleClass="text-input" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                    <Label text="Estado:" styleClass="form-label" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbEstado" promptText="Seleccione estado" maxWidth="Infinity"
+                              styleClass="combo-box" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                </GridPane>
+
+                <CheckBox fx:id="chkIntercambio" text="Disponible para intercambio comunitario"
+                          styleClass="custom-checkbox"/>
+
+                <Separator/>
+
+                <VBox fx:id="boxInterior" spacing="8">
+                    <Label text="Datos de Planta Interior (Máx. 50)" styleClass="section-label"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="125"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Especie:" styleClass="form-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="txtEspecie" promptText="Ej: Monstera deliciosa"
+                                   styleClass="text-input" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <CheckBox fx:id="chkRequiereSombra" text="Requiere sombra (+$3.500)"
+                              styleClass="custom-checkbox"/>
+                </VBox>
+
+                <VBox fx:id="boxSuculenta" spacing="8">
+                    <Label text="Datos de Planta Suculenta (Máx. 80)" styleClass="section-label"/>
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="125"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Nivel de riego:" styleClass="form-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cmbNivelRiego" promptText="Escaso / Moderado" maxWidth="Infinity"
+                                  styleClass="combo-box" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <CheckBox fx:id="chkEnFloracion" text="En floración (+$2.500)"
+                              styleClass="custom-checkbox"/>
+                </VBox>
+
+                <Separator/>
+
+                <Label text="Datos del Encargado (Máx. 5 plantas)" styleClass="section-label"/>
+                <GridPane hgap="10" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="125"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="RUT:" styleClass="form-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtRutEncargado" promptText="Ej: 12345678-9"
+                               styleClass="text-input" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Nombre completo:" styleClass="form-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtNombreEncargado" promptText="Nombre y apellido"
+                               styleClass="text-input" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Teléfono:" styleClass="form-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtTelefonoEncargado" promptText="Ej: +56912345678"
+                               styleClass="text-input" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                    <Label text="Correo:" styleClass="form-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCorreoEncargado" promptText="correo@ejemplo.cl"
+                               styleClass="text-input" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                </GridPane>
+
+                <Separator/>
+
+                <HBox spacing="10">
+                    <Button fx:id="btnGuardar" text="Registrar Planta" defaultButton="true"
+                            onAction="#handleGuardar" styleClass="button-primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnCancelar" text="Cancelar edición" disable="true"
+                            onAction="#handleCancelarEdicion" styleClass="button-secondary"/>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <TableView fx:id="tblPlantas" styleClass="table-view" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId" text="ID" prefWidth="42"/>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="82"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="115"/>
+                    <TableColumn fx:id="colNombre" text="Nombre" prefWidth="115"/>
+                    <TableColumn fx:id="colEdad" text="Edad (m)" prefWidth="68"/>
+                    <TableColumn fx:id="colAltura" text="Altura (cm)" prefWidth="82"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="110"/>
+                    <TableColumn fx:id="colEncargado" text="Encargado" prefWidth="130"/>
+                    <TableColumn fx:id="colCosto" text="Mantenimiento" prefWidth="105"/>
+                    <TableColumn fx:id="colDetalle" text="Detalles / Intercambio" prefWidth="175"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button fx:id="btnRecargar" text="Recargar" onAction="#handleRecargar" styleClass="button-secondary"/>
+                <Button fx:id="btnEditar" text="Editar seleccionado" onAction="#handleEditar" styleClass="button-primary"/>
+                <Button fx:id="btnEliminar" text="Eliminar seleccionado" onAction="#handleEliminar" styleClass="button-danger"/>
+            </HBox>
+        </VBox>
+    </HBox>
+
+    <Label fx:id="lblMensaje" wrapText="true" minHeight="28" maxWidth="Infinity" styleClass="mensaje-estado"/>
+
 </VBox>
