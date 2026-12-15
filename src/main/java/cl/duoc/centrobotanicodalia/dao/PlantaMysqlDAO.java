@@ -44,19 +44,20 @@ public class PlantaMysqlDAO implements PlantaDAO{
                             estado, especie, requiere_sombra, en_floracion, nivel_riego, disponible_intercambio)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
                 """;
-        try (
-                Connection conexion = ConexionBD.getConnection();
-                PreparedStatement sentencia = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
-                ){
-            asignarDatos(sentencia, planta);
-            sentencia.executeUpdate();
-            try (ResultSet claves = sentencia.getGeneratedKeys()){
-                if(!claves.next()){
-                    throw new PersistenciaException("No se ha encontrado ninguna planta");
+        try(Connection conexion = ConexionBD.getConnection()) {
+            asegurarEncargado(conexion, planta.getEncargado());
+
+            try (PreparedStatement sentencia = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                asignarDatos(sentencia, planta);
+                sentencia.executeUpdate();
+                try (ResultSet claves = sentencia.getGeneratedKeys()) {
+                    if (!claves.next()) {
+                        throw new PersistenciaException("No se ha encontrado ninguna planta");
+                    }
+                    planta.setId(claves.getInt(1));
                 }
-                planta.setId(claves.getInt(1));
             }
-        }catch (SQLException e){
+        }catch (SQLException e) {
             throw error("Insertar planta", e);
         }
     }
@@ -69,15 +70,16 @@ public class PlantaMysqlDAO implements PlantaDAO{
                     estado = ?, especie = ?, requiere_sombra=?, en_floracion = ?, nivel_riego = ?, disponible_intercambio=?
                 WHERE id=?
                 """;
-        try(
-                Connection conexion = ConexionBD.getConnection();
-                PreparedStatement sentencia= conexion.prepareStatement(sql)
-        ){
-            asignarDatos(sentencia, planta);
-            sentencia.setInt(13, planta.getId());
+        try(Connection conexion = ConexionBD.getConnection()) {
+            asegurarEncargado(conexion, planta.getEncargado());
 
-            if (sentencia.executeUpdate() == 0) {
-                throw new PersistenciaException("No se ha encontrado la planta");
+            try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+                asignarDatos(sentencia, planta);
+                sentencia.setInt(13, planta.getId());
+
+                if (sentencia.executeUpdate() == 0) {
+                    throw new PersistenciaException("No se ha encontrado la planta");
+                }
             }
         }catch (SQLException e){
             throw error ("Actualizar planta", e);
@@ -100,12 +102,33 @@ public class PlantaMysqlDAO implements PlantaDAO{
         }
     }
 
-    private PersistenciaException error(String operacion, Exception causa){
-        String ayuda = "Ayuda en los datos y configuracion de MySQL";
-        if (causa instanceof SQLException sql && sql.getSQLState() != null){
-            ayuda = "No hay conexion con MySQL. Verifica que esté iniciado en Laragon";
+    private void asegurarEncargado(Connection conexion, Encargado encargado) throws SQLException{
+        if (encargado == null || encargado.getRut() == null || encargado.getRut().isBlank()){
+            return;
         }
-        return new PersistenciaException("No se pudo "+operacion+ ". "+ayuda, causa);
+        String sql = """
+                    INSERT INTO encargado (rut, nombre_completo, telefono, correo)
+                    VALUES (?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                        nombre_completo = VALUES(nombre_completo),
+                        telefono = VALUES(telefono),
+                        correo = VALUES(correo)
+                """;
+        try(PreparedStatement sentencia = conexion.prepareStatement(sql)){
+            sentencia.setString(1, encargado.getRut().trim());
+            sentencia.setString(2, encargado.getNombreCompleto());
+            sentencia.setString(3, encargado.getTelefono());
+            sentencia.setString(4, encargado.getCorreo());
+            sentencia.executeUpdate();
+        }
+    }
+
+    private PersistenciaException error(String operacion, Exception causa){
+        String detalle = (causa != null && causa.getMessage() != null &&  !causa.getMessage().isBlank())
+        ? causa.getMessage() : "Revisa los datos y la configuracion de MySQL.";
+        return new PersistenciaException("No se pudo "+operacion+ ": "+ detalle, causa);
+
+
     }
     private Planta leerPlanta(ResultSet fila) throws SQLException{
         String codigoUnico = fila.getString("codigo_unico");
