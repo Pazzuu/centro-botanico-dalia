@@ -9,4 +9,5 @@ module cl.duoc.centrobotanicodalia {
     opens cl.duoc.centrobotanicodalia.model to javafx.base;
 
     exports cl.duoc.centrobotanicodalia;
+    exports cl.duoc.centrobotanicodalia.repository;
 }

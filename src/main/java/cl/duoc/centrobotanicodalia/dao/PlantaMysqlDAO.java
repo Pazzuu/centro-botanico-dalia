@@ -19,9 +19,12 @@ public class PlantaMysqlDAO implements PlantaDAO{
     @Override
     public List<Planta> obtenerTodos() throws PersistenciaException{
         String sql = """
-                SELECT id, id_tipo, rut_encargado, codigo_unico, nombre, edad_meses, altura_cm,
-                       estado, especie, requiere_sombra, en_floracion, nivel_riego, disponible_intercambio
-                FROM planta ORDER BY id
+                SELECT p.id, p.id_tipo, p.rut_encargado, p.codigo_unico, p.nombre, p.edad_meses, p.altura_cm,
+                       p.estado, p.especie, p.requiere_sombra, p.en_floracion, p.nivel_riego, p.disponible_intercambio,
+                       e.nombre_completo, e.telefono, e.correo
+                FROM planta p
+                LEFT JOIN encargado e ON p.rut_encargado = e.rut
+                ORDER BY p.id
                 """;
         List<Planta> plantas = new ArrayList<>();
 
@@ -130,7 +133,8 @@ public class PlantaMysqlDAO implements PlantaDAO{
 
 
     }
-    private Planta leerPlanta(ResultSet fila) throws SQLException{
+
+    private Planta leerPlanta(ResultSet fila) throws SQLException {
         String codigoUnico = fila.getString("codigo_unico");
         String nombre = fila.getString("nombre");
         int edadMeses = fila.getInt("edad_meses");
@@ -138,12 +142,23 @@ public class PlantaMysqlDAO implements PlantaDAO{
         EstadoPlanta estado = EstadoPlanta.valueOf(fila.getString("estado"));
         boolean disponible = fila.getBoolean("disponible_intercambio");
 
-        Planta planta = switch (fila.getInt("id_tipo")){
+        Encargado encargado = null;
+        String rutEncargado = fila.getString("rut_encargado");
+        if (rutEncargado != null && !rutEncargado.isBlank()) {
+            encargado = new Encargado(
+                    rutEncargado,
+                    fila.getString("nombre_completo"),
+                    fila.getString("telefono"),
+                    fila.getString("correo")
+            );
+        }
+
+        Planta planta = switch (fila.getInt("id_tipo")) {
             case PLANTA_INTERIOR -> new PlantaInterior(
-                    codigoUnico, nombre, edadMeses, alturaCm, estado, null,
+                    codigoUnico, nombre, edadMeses, alturaCm, estado, encargado,
                     fila.getString("especie"), fila.getBoolean("requiere_sombra"), disponible);
             case PLANTA_SUCULENTA -> new PlantaSuculenta(
-                    codigoUnico, nombre, edadMeses, alturaCm,estado, null,
+                    codigoUnico, nombre, edadMeses, alturaCm, estado, encargado,
                     fila.getBoolean("en_floracion"), fila.getString("nivel_riego"), disponible);
             default -> throw new SQLException("Tipo de planta fuera del catálogo esperado.");
         };

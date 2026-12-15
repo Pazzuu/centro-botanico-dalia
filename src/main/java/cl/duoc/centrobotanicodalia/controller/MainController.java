@@ -9,6 +9,7 @@ import cl.duoc.centrobotanicodalia.model.Intercambiable;
 import cl.duoc.centrobotanicodalia.model.Planta;
 import cl.duoc.centrobotanicodalia.model.PlantaInterior;
 import cl.duoc.centrobotanicodalia.model.PlantaSuculenta;
+import cl.duoc.centrobotanicodalia.repository.PlantaRepository;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -16,11 +17,13 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 
 import java.util.Locale;
 public class MainController {
 
-    private final PlantaDAO dao = new PlantaMysqlDAO();
+    private final PlantaRepository repository = new PlantaRepository(new PlantaMysqlDAO());
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     @FXML private ComboBox<String> cmbTipo;
@@ -63,6 +66,9 @@ public class MainController {
     @FXML private TableColumn<Planta, String> colDetalle;
 
     @FXML private Label lblMensaje;
+    @FXML private TextField txtBuscar;
+    private final ObservableList<Planta> masterData = FXCollections.observableArrayList();
+    private FilteredList<Planta> filteredData;
 
     private Planta enEdicion;
 
@@ -81,18 +87,18 @@ public class MainController {
 
         try{
             if(enEdicion == null){
-                dao.insertar(planta);
+                repository.registrarPlanta(planta);
                 cargarTabla();
                 limpiarFormulario();
                 mostrarExito(describir(planta) + " registrada correctamente.");
             }else{
                 planta.setId(enEdicion.getId());
-                dao.actualizar(planta);
+                repository.actualizarPlanta(planta);
                 cargarTabla();
                 limpiarFormulario();
                 mostrarExito(describir(planta) + " actualizada correctamente.");
             }
-        }catch(PersistenciaException e){
+        } catch (PersistenciaException | IllegalArgumentException e) {
             mostrarError(e.getMessage());
         }
     }
@@ -169,7 +175,7 @@ public class MainController {
             return;
         }
         try{
-            dao.eliminar(seleccionada.getId());
+            repository.eliminarPlanta(seleccionada.getId());
             if(enEdicion != null && enEdicion.getId() == seleccionada.getId()){
                 limpiarFormulario();
             }
@@ -204,6 +210,23 @@ public class MainController {
         colDetalle.setCellValueFactory(c -> new SimpleStringProperty(formatearDetalle(c.getValue())));
 
         tblPlantas.setPlaceholder(new Label("No hay plantas para mostrar."));
+        filteredData = new FilteredList<>(masterData, p -> true);
+        tblPlantas.setItems(filteredData);
+
+        txtBuscar.textProperty().addListener((obs, anterior, filtro) -> {
+            String texto = (filtro == null) ? "" : filtro.trim().toLowerCase();
+            filteredData.setPredicate(planta -> {
+                if (texto.isEmpty()) return true;
+                String encargado = (planta.getEncargado() != null)
+                        ? planta.getEncargado().getNombreCompleto() + " " + planta.getEncargado().getRut()
+                        : "";
+                return planta.getCodigoUnico().toLowerCase().contains(texto)
+                        || planta.getNombre().toLowerCase().contains(texto)
+                        || planta.getTipo().toLowerCase().contains(texto)
+                        || planta.getEstado().name().toLowerCase().contains(texto)
+                        || encargado.toLowerCase().contains(texto);
+            });
+        });
 
         limpiarFormulario();
         cargarTabla();
@@ -211,19 +234,19 @@ public class MainController {
 
     private void cargarTabla(){
         if(!hayDao()){
-            tblPlantas.getItems().clear();
+            masterData.clear();
         return;
         }
         try{
-            tblPlantas.setItems(FXCollections.observableArrayList(dao.obtenerTodos()));
+            masterData.setAll(repository.listarPlantas());
         }catch(PersistenciaException e){
-            tblPlantas.getItems().clear();
+            masterData.clear();
             mostrarError("Error al leer la informacion: "+ e.getMessage());
         }
     }
 
     private boolean hayDao(){
-        if (dao == null){
+        if (repository == null){
             mostrarError("Aún no hay una implementacion de PlantaDAO asignada en MainController.");
             return false;
         }
@@ -239,7 +262,7 @@ public class MainController {
         String codigoUnico = txtCodigoUnico.getText();
         String nombre = txtNombre.getText();
         int edadMeses = leerEntero(txtEdadMeses.getText(), "Edad(meses): debe ser un número entero.");
-        double alturaCm = leerDecimal(txtEdadMeses.getText(), "Altura(cm): debe ser un número.");
+        double alturaCm = leerDecimal(txtAlturaCm.getText(), "Altura(cm): debe ser un número.");
         EstadoPlanta estado = cmbEstado.getValue();
         boolean intercambio = chkIntercambio.isSelected();
 
@@ -354,13 +377,9 @@ public class MainController {
         return String.format(LOCALE_CL, "$%,.0f", costo);
     }
 
-    private void mostrarExito(String mensaje){
-        mostrarMensaje(mensaje, "#eef5ec","a9cfa1","#1e4620");
-    }
+    private void mostrarExito(String mensaje){ mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");}
 
-    private void mostrarInfo(String mensaje){
-        mostrarMensaje(mensaje, "eef3f8","a8c1d9","1f3a56");
-    }
+    private void mostrarInfo(String mensaje){ mostrarMensaje(mensaje, "#eef3f8", "#a8c1d9", "#1f3a56");}
 
     private void mostrarError(String mensaje){
         mostrarMensaje(mensaje, "#fbeeee","#e0a3a3","#8a1f1f");

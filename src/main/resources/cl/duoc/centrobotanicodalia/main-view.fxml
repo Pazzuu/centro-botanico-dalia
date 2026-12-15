@@ -144,6 +144,7 @@
         </ScrollPane>
 
         <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <TextField fx:id="txtBuscar" promptText="Buscar por código, nombre, tipo, estado o encargado..." styleClass="text-input"/>
             <TableView fx:id="tblPlantas" styleClass="table-view" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colId" text="ID" prefWidth="42"/>
@@ -167,6 +168,6 @@
         </VBox>
     </HBox>
 
-    <Label fx:id="lblMensaje" wrapText="true" minHeight="28" maxWidth="Infinity" styleClass="mensaje-estado"/>
+    <Label fx:id="lblMensaje" wrapText="true" minHeight="36" prefHeight="36" maxWidth="Infinity" styleClass="mensaje-estado"/>
 
 </VBox>

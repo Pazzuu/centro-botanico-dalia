@@ -97,4 +97,11 @@ public abstract class Planta{
     }
     public abstract String getTipo();
     public abstract double calcularCostoMantenimiento();
+
+    public double calcularCostoMantenimiento(int meses) {
+        if (meses <= 0) {
+            throw new IllegalArgumentException("La cantidad de meses debe ser mayor que cero.");
+        }
+        return calcularCostoMantenimiento() * meses;
+    }
 }

@@ -12,6 +12,9 @@ public class PlantaInterior extends Planta implements Intercambiable{
 
     public PlantaInterior(String codigoUnico, String nombre, int edadMeses, double alturaCm, EstadoPlanta estado, Encargado encargado, String especie, boolean requiereSombra, boolean disponibleIntercambio){
         super(codigoUnico, nombre, edadMeses, alturaCm, estado, encargado);
+        if (!getCodigoUnico().startsWith("INT-")) {
+            throw new IllegalArgumentException("El código único de una Planta Interior debe comenzar con INT- (ej. INT-0001).");
+        }
         setEspecie(especie);
         this.requiereSombra = requiereSombra;
         this.disponibleIntercambio = disponibleIntercambio;

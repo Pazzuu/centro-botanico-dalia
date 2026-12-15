@@ -12,6 +12,9 @@ public class PlantaSuculenta extends Planta implements Intercambiable{
 
     public PlantaSuculenta(String codigoUnico, String nombre, int edadMeses, double alturaCm, EstadoPlanta estado, Encargado encargado, boolean enFloracion, String nivelRiego, boolean disponibleIntercambio){
         super(codigoUnico, nombre,edadMeses, alturaCm, estado,encargado);
+        if (!getCodigoUnico().startsWith("SUC-")) {
+            throw new IllegalArgumentException("El código único de una Planta Suculenta debe comenzar con SUC- (ej. SUC-0001).");
+        }
         this.enFloracion = enFloracion;
         setNivelRiego(nivelRiego);
         this.disponibleIntercambio = disponibleIntercambio;
